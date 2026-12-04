@@ -76,7 +76,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete apk --yes --cleanup-tag || true
-          gh release create apk MOSH.apk \
+          V=$(tr -d ' \n\r' < version.txt)
+          printf '{"build":%s,"version":"%s","date":"%s","apk":"MOSH.apk"}\n' "${{ github.run_number }}" "$V" "$(date -u +%F)" > latest.json
+          cat latest.json
+          gh release create apk MOSH.apk latest.json \
             --target "$GITHUB_SHA" \
             --title "MOSH v$(tr -d ' \n\r' < version.txt) - Android APK (build ${{ github.run_number }})" \
             --notes "Download MOSH.apk on your Android phone and open it to install. Built from ${GITHUB_SHA::7}."
