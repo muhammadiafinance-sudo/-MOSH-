@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00695c">
+<meta name="description" content="Party ledger for Shopon Group and Modina Group.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MOSH">
+<title>MOSH</title>
+<style>
+:root{
+  --bg:#f3f4f6;--card:#fff;--text:#1a1d21;--muted:#6e7378;--line:#e5e7eb;
+  --blue:#117aca;--navy:#0b3d75;--navy2:#062a55;--green:#1c7c3b;--red:#d0021b;--gold:#a86a00;--purple:#5b3cc4;--amber:#fff4d6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{font-size:18px;font-weight:700}
+header p{font-size:11px;opacity:.75;margin-top:2px}
+.hr{display:flex;gap:4px;align-items:center;position:relative}
+.icon-btn{background:transparent;border:0;color:#fff;font-size:21px;width:42px;height:42px;border-radius:50%;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:rgba(255,255,255,.12)}
+.badge{position:absolute;top:3px;right:3px;background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--navy)}
+.badge.on{display:flex}
+.menu{position:absolute;right:0;top:46px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:200px;overflow:hidden;display:none}
+.menu.show{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;font-size:14px;color:var(--text);cursor:pointer}
+.menu button:hover{background:#f1f4f8}
+.menu hr{border:0;border-top:1px solid var(--line)}
+.wrap{max-width:820px;margin:0 auto;padding:14px 16px 90px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:768px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.card .lbl{font-size:12px;color:var(--muted)}
+.card .val{font-size:17px;font-weight:700;margin-top:4px;word-break:break-all}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.blue{color:var(--blue)}.purple{color:var(--purple)}.muted{color:var(--muted)}
+.pend-bar{background:var(--amber);border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px}
+.pend-bar b{color:var(--gold)}
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:#e3e7ee;padding:4px;border-radius:10px}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer;font-size:13px;white-space:nowrap}
+.tabs button.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:24px;padding:11px 16px;font-weight:600;cursor:pointer;font-size:14px}
+.btn-p{background:var(--blue);color:#fff}.btn-g{background:var(--green);color:#fff}.btn-r{background:var(--red);color:#fff}.btn-pu{background:var(--purple);color:#fff}
+.btn-o{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--text)}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.search{flex:1;min-width:150px}
+/* account tiles */
+.acct{background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;border:1px solid var(--line);transition:.15s}
+.acct:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.acct-top{display:flex;justify-content:space-between;align-items:center}
+.acct-nm{font-weight:700;font-size:15px;color:var(--blue)}
+.acct-nm span{color:var(--muted);font-weight:400;font-size:13px}
+.chev{color:var(--muted);font-size:22px}
+.acct-bal{font-size:24px;font-weight:600;margin-top:8px}
+.acct-lbl{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;margin-top:8px;background:var(--amber);color:var(--gold);font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;background:#fff;border-radius:12px;border:1px dashed var(--line)}
+/* bank-style ledger */
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:18px;margin-bottom:12px}
+.hero.cash{background:linear-gradient(160deg,#5b3cc4,#35207d)}
+.hero .t{font-size:13px;opacity:.85}
+.hero .n{font-size:20px;font-weight:700;margin:2px 0}
+.hero .big{font-size:30px;font-weight:600;margin-top:14px}
+.hero .lb{font-size:12px;opacity:.8}
+.hero .sub2{display:flex;gap:18px;margin-top:12px;font-size:12px;opacity:.9;flex-wrap:wrap}
+.hero .sub2 b{display:block;font-size:14px}
+.ledger{background:#fff;border-radius:12px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+.lg-h{background:#f6f7f9;padding:8px 16px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-top:1px solid var(--line)}
+.lg-h:first-child{border-top:0}
+.lg-title{padding:14px 16px 6px;font-weight:700;font-size:15px}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.lg-h+.tx{border-top:0}
+.tx-t{font-size:14px;font-weight:600}
+.tx-s{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.tx-r{text-align:right;white-space:nowrap}
+.tx-a{font-size:15px;font-weight:600}
+.tx-a.pos{color:var(--green)}
+.tx-b{font-size:12px;color:var(--muted);margin-top:3px}
+.tx.pending .tx-t{color:var(--gold)}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-left:4px;vertical-align:middle}
+.tag-p{background:var(--amber);color:var(--gold)}
+.tag-i{background:#e8f3ec;color:var(--green)}
+.lock{font-size:11px;color:var(--muted);text-align:center;padding:10px}
+.back{background:none;border:0;color:var(--blue);font-weight:700;font-size:15px;cursor:pointer;margin-bottom:10px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,40,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-bg.show{display:flex}
+@media(min-width:600px){.modal-bg{align-items:center}}
+.modal{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:18px;max-height:calc(var(--vh,1vh)*90);overflow:auto}
+@media(min-width:600px){.modal{border-radius:16px}}
+.modal h3{margin-bottom:12px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;background:var(--amber);border:1px solid #f0d58a;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;color:#6b4a00}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.warn{font-size:12px;color:var(--red);margin-top:4px;font-weight:600}
+.mbtns{display:flex;gap:8px;margin-top:14px}.mbtns .btn{flex:1}
+.pi{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pi .a{font-weight:700;color:var(--blue)}
+.pi .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.pi .amt{font-weight:700;color:var(--gold);font-size:16px;text-align:right}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1d21;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:300;pointer-events:none}
+.toast.show{opacity:1}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.box .st{font-weight:700;margin-bottom:8px}
+.box p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.src{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);font-size:14px}
+/* ===== Responsive layout ===== */
+.layout{display:flex;align-items:flex-start}
+.wrap{flex:1;min-width:0;max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+.page-title{font-size:20px;font-weight:700;margin:2px 0 12px;color:var(--navy)}
+/* sidebar: slide-in drawer on mobile/tablet */
+.side{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;left:0;bottom:0;width:280px;max-width:84vw;background:#fff;z-index:60;padding:0 12px 18px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:4px 0 20px rgba(0,0,0,.2);overflow-y:auto}
+.side.open{transform:none}
+.side-bg{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+.side-bg.show{opacity:1;pointer-events:auto}
+.side-head{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;margin:0 -12px 10px;padding:16px 16px}
+.side-head b{font-size:17px}
+.side-head button{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1}
+.side button[data-tab],.side .sbtn{display:flex;align-items:center;gap:10px;background:none;border:0;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;text-align:left}
+.side button[data-tab]:hover,.side .sbtn:hover{background:#f1f4f8}
+.side button.active{background:#e7f1fb;color:var(--blue)}
+.side .sbadge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;border-radius:10px;padding:1px 7px;display:none}
+.side .sbadge.on{display:inline-block}
+.side hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px 14px;line-height:1.5}
+.hl{display:flex;align-items:center;gap:6px}
+.burger{margin-left:-8px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.bnav button{flex:1;background:none;border:0;padding:8px 2px 8px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:600}
+.bnav button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7}
+.bnav button.active{color:var(--blue)}
+.bnav button.active i{filter:none;opacity:1}
+.tabs{display:none}
+.grid-list{display:grid;grid-template-columns:1fr;gap:10px}
+.grid-list .acct{margin-bottom:0}
+.grid-list .empty{grid-column:1/-1}
+/* Tablet */
+@media(min-width:768px){
+  .bnav{display:none}
+  .tabs{display:flex}
+  .wrap{padding:20px 24px 40px}
+  .grid-list{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(4,1fr)}
+  .hero .big{font-size:34px}
+}
+/* Desktop */
+@media(min-width:1024px){
+  .tabs{display:none}
+  header{padding:12px 24px}
+  .side{width:240px;max-width:none;flex:none;position:sticky;top:66px;height:calc(100vh - 66px);transform:none;transition:none;box-shadow:none;border-right:1px solid var(--line);padding:18px 12px;z-index:1}
+  .side button[data-tab],.side .sbtn{font-size:14px;padding:11px 14px}
+  .side-head,.side-bg,.burger{display:none!important}
+  .wrap{padding:24px 32px 40px}
+  .grid-list{grid-template-columns:repeat(3,1fr)}
+  .split{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:20px;align-items:start}
+  .split>div:first-child{position:sticky;top:90px}
+  .modal{max-width:520px}
+}
+@media(min-width:1440px){.grid-list{grid-template-columns:repeat(4,1fr)}}
+/* installed-app safe areas (notch / home bar) */
+header{padding-top:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top)));padding-left:calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left)));padding-right:calc(16px + var(--safe-area-inset-right,env(safe-area-inset-right)))}
+.wrap{padding-bottom:calc(40px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+.side-head{padding-top:calc(16px + var(--safe-area-inset-top,env(safe-area-inset-top)))}
+.tapbal{cursor:pointer;user-select:none;-webkit-user-select:none}
+/* ---------- formal statement ---------- */
+.stmt{background:#fff;border:1px solid #dfe3ea;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(16,32,64,.05);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.st-head{padding:18px 18px 14px;border-bottom:3px solid var(--navy);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.st-doc{font-size:11px;font-weight:700;letter-spacing:2.2px;color:var(--muted);text-transform:uppercase}
+.st-name{font-size:19px;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.2}
+.st-brand{text-align:right;font-size:11px;color:var(--muted);line-height:1.5;white-space:nowrap}
+.st-brand b{display:block;font-size:15px;color:var(--navy);letter-spacing:.5px}
+.st-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:14px 18px;background:#fafbfc;border-bottom:1px solid #e8ebf0}
+.st-meta div{min-width:0}
+.st-meta span{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.st-meta b{display:block;font-size:13px;font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-sum{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e8ebf0}
+.st-sum div{padding:12px 18px;border-right:1px solid #e8ebf0;border-top:1px solid #e8ebf0}
+.st-sum div:nth-child(2n){border-right:0}
+.st-sum div:nth-child(-n+2){border-top:0}
+.st-sum span{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.st-sum b{display:block;font-size:15px;margin-top:3px}
+.st-sum small{font-size:11px;color:var(--muted);font-weight:500}
+@media(min-width:600px){.st-sum{grid-template-columns:repeat(4,1fr)}.st-sum div{border-top:0!important;border-right:1px solid #e8ebf0!important}.st-sum div:last-child{border-right:0!important}.st-meta{grid-template-columns:repeat(4,1fr)}}
+.st-tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.st-tbl th{background:var(--navy);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:9px 6px;text-align:left}
+.st-tbl th.n,.st-tbl td.n{text-align:right}
+.st-tbl th:first-child,.st-tbl td:first-child{padding-left:14px}
+.st-tbl th:last-child,.st-tbl td:last-child{padding-right:14px}
+.st-tbl td{padding:10px 6px;border-bottom:1px solid #eef0f4;vertical-align:top;line-height:1.35}
+.st-tbl tbody tr:nth-child(even) td{background:#fafbfd}
+.st-tbl td.n{white-space:nowrap;font-weight:500}
+.st-tbl td.dr{color:var(--red)}.st-tbl td.cr{color:var(--green)}
+.st-tbl td.bl{font-weight:700;color:var(--text)}
+.st-tbl .dt{font-weight:600;white-space:nowrap}.st-tbl .yr{font-size:10px;color:var(--muted)}
+.st-tbl .ds{font-weight:600;word-break:break-word}.st-tbl .ss{font-size:10.5px;color:var(--muted);margin-top:2px;word-break:break-word}
+.st-tbl tr.st-ob td{background:#f3f6fb!important;font-weight:600;color:var(--navy)}
+.st-tbl tr.st-cb td{background:#e9eff8!important;font-weight:700;color:var(--navy);border-top:2px solid var(--navy);border-bottom:0}
+.st-tbl .w-dt{width:60px}.st-tbl .w-am{width:84px}.st-tbl .w-bl{width:84px}
+.st-tbl.nar td.n{font-size:11.5px}
+.st-meta .full{grid-column:1/-1}
+@media(min-width:600px){.st-tbl{font-size:13px}.st-tbl .w-dt{width:84px}.st-tbl .w-am{width:112px}.st-tbl .w-bl{width:124px}
+  .st-tbl th{font-size:10.5px;padding:10px 10px}.st-tbl td{padding:11px 10px}
+  .st-meta .full{grid-column:auto}}
+.st-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+.st-foot{padding:12px 18px 14px;font-size:10.5px;color:var(--muted);text-align:center;letter-spacing:.3px}
+@media print{
+  #statement .split>div:first-child,#tab-sunnah .split>div:first-child,.stmt-period,#pendBar,#updBar,.cards,.page-title{display:none!important}
+  .stmt{border:0;box-shadow:none;border-radius:0}.st-tbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .st-tbl tr{page-break-inside:avoid}
+}
+/* ---------- account card carousel ---------- */
+.car{position:relative;margin:4px -16px 6px;padding:8px 0 4px;overflow:hidden;overflow:clip;
+  background:radial-gradient(120% 90% at 50% 40%,#eef1ff 0%,rgba(238,241,255,0) 70%)}
+.cv-stage{position:relative;width:100%;max-width:680px;margin:0 auto;aspect-ratio:1.95;perspective:1100px;touch-action:pan-y}
+.vc{position:absolute;left:50%;top:5%;width:78%;aspect-ratio:1.586;border-radius:20px;color:#fff;overflow:hidden;cursor:pointer;
+  transition:transform .5s cubic-bezier(.22,.9,.24,1),opacity .4s;will-change:transform;
+  box-shadow:0 18px 40px -12px rgba(20,30,90,.55),inset 0 0 0 1px rgba(255,255,255,.14);user-select:none;-webkit-user-select:none}
+.vc .wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vc .in{position:absolute;inset:0;padding:6.5% 7%;display:flex;flex-direction:column}
+.vc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vc-bank{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(14px,4.4vw,21px);letter-spacing:.2px;min-width:0}
+.vc-bank span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-bank svg{flex:none;width:clamp(26px,7vw,38px);height:auto}
+.vc-type{font-size:clamp(11px,3.4vw,16px);font-weight:600;opacity:.95;white-space:nowrap}
+.vc-mid{display:flex;align-items:center;gap:6%;margin-top:7%}
+.vc-mid svg:first-child{width:17%;height:auto;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.vc-mid svg:last-child{width:5.5%;height:auto;flex:none;opacity:.95}
+.vc-num{margin-top:auto;font-size:clamp(15px,5.2vw,27px);font-weight:600;letter-spacing:.14em;word-spacing:.35em;white-space:nowrap;
+  font-family:"OCR A Std","Courier New",ui-monospace,monospace;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:5%}
+.vc-holder{font-size:clamp(11px,3.4vw,17px);font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vc-bal{display:flex;align-items:center;gap:8px;flex:none}
+.vc-bal small{font-size:clamp(7px,2vw,10px);line-height:1.15;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.vc-bal b{font-size:clamp(14px,4.4vw,22px);font-weight:700;white-space:nowrap}
+.vc-pend{position:absolute;right:7%;top:24%;font-size:clamp(9px,2.6vw,12px);background:rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;font-weight:600;backdrop-filter:blur(4px)}
+.car-btn{position:absolute;top:calc(50% - 26px);z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--navy);
+  box-shadow:0 6px 18px rgba(20,30,90,.18);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.car-btn:disabled{opacity:0;pointer-events:none}
+.car-btn.l{left:10px}.car-btn.r{right:10px}
+.car-dots{display:flex;justify-content:center;gap:9px;margin:8px 0 2px}
+.car-dots button{width:9px;height:9px;border-radius:50%;border:0;background:#c3c8d6;padding:0;cursor:pointer;transition:all .25s}
+.car-dots button.on{background:var(--blue);width:22px;border-radius:5px}
+@media(min-width:768px){.car{margin:4px 0 6px;border-radius:18px}.car-btn.l{left:18px}.car-btn.r{right:18px}}
+/* bank-card style account tiles */
+.bcard{position:relative;aspect-ratio:1.586;border-radius:16px;padding:16px 18px;color:#fff;cursor:pointer;overflow:hidden;
+  box-shadow:0 6px 16px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.bcard:active{transform:scale(.98)}
+.bcard::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);right:-90px;top:-120px}
+.bcard::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);left:-60px;bottom:-120px}
+.bcard>*{position:relative;z-index:1}
+.bc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bc-bank{font-weight:800;font-size:16px;letter-spacing:.5px;text-transform:uppercase;line-height:1.1}
+.bc-name{font-size:12px;opacity:.85;margin-top:3px}
+.bc-type{font-size:11px;font-weight:700;letter-spacing:1.5px;opacity:.9;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:2px 6px}
+.bc-mid{display:flex;align-items:center;gap:12px}
+.bc-chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#f6dd8f,#c9a24a 55%,#f0d58a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none;position:relative}
+.bc-chip::after{content:"";position:absolute;inset:6px 9px;border:1px solid rgba(0,0,0,.25);border-radius:3px}
+.bc-wave{font-size:18px;opacity:.85;transform:rotate(90deg)}
+.bc-num{font-family:"Courier New",ui-monospace,monospace;font-size:17px;letter-spacing:2px;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.bc-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+.bc-bal{font-size:22px;font-weight:700;margin-top:2px}
+.bc-pend{font-size:11px;background:rgba(255,255,255,.2);border-radius:10px;padding:3px 8px;font-weight:600;white-space:nowrap}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.swatches button.on{border-color:var(--text)}
+.masked{letter-spacing:1px;opacity:.9}
+.native .printBtn{display:none!important}
+.stbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.stbar .back{margin-bottom:0}
+.accmenu-wrap{position:relative}
+.icon-btn.dots{color:var(--text);font-size:22px}
+.icon-btn.dots:hover{background:#e3e7ee}
+#accMenu{top:44px;z-index:25}
+.menu button:disabled{color:var(--muted);cursor:not-allowed;background:none}
+.menu button small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+#tHint:empty{display:none}
+.seg{display:flex;gap:6px;background:#e3e7ee;padding:4px;border-radius:10px}
+.seg button{flex:1;white-space:nowrap;border:0;background:transparent;padding:10px 6px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--purple);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tx-a.neu{color:var(--blue)}
+.sort-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-4px 0 4px}
+.sort-row label{font-size:13px;color:var(--muted);font-weight:600}
+.sort-row select{width:auto;padding:7px 30px 7px 10px;font-size:13px;font-weight:600;border-radius:18px;color:var(--navy);background-color:#fff}
+.stmt-period{flex-wrap:nowrap}
+.stmt-period input{min-width:0!important}
+.st-dots{flex:none}.st-dots .dots{width:40px;height:42px}
+.st-dots .menu{top:46px;z-index:40}
+.st-tbl tr.st-top td{border-top:0;border-bottom:2px solid var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:18px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+/* type-ahead suggestions */
+.sg-wrap{position:relative}
+.sg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;background:#fff;border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 24px rgba(16,32,64,.16);overflow:hidden;max-height:260px;overflow-y:auto;display:none}
+.sg.show{display:block}
+.sg button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #f0f2f5;padding:11px 12px;font-size:15px;color:var(--text);cursor:pointer}
+.sg button:first-child{border-top:0}
+.sg button:hover,.sg button.act{background:#eef4fc}
+.sg button b{color:var(--blue)}
+.sg button small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+#tMethodWrap .seg{display:grid;grid-template-columns:1fr 1fr}
+@media(min-width:600px){#tMethodWrap .seg{grid-template-columns:repeat(4,1fr)}}
+.pf-hero{background:linear-gradient(160deg,#1c7c3b,#0f4d24)}
+.pf-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.pf-tbl th{background:#f6f7f9;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:9px 14px;text-align:left}
+.pf-tbl td{padding:11px 14px;border-top:1px solid #eef0f4}
+.pf-tbl .n{text-align:right;white-space:nowrap}.pf-tbl td.n{font-weight:600}
+.pf-tbl tr.yr td{background:#f3f6fb;font-weight:700;color:var(--navy)}
+.pf-tbl tfoot td{border-top:2px solid var(--navy);font-weight:700;color:var(--navy);background:#e9eff8}
+.cv-stage.drag .vc{transition:none}
+/* balance reveal / hide */
+@keyframes balIn{from{opacity:0}to{opacity:1}}
+@keyframes balOut{to{opacity:0}}
+.bal-in{animation:balIn .15s ease-out both}
+.bal-out{animation:balOut .12s ease-in both}
+/* slide-open forms */
+.slide{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s ease,opacity .3s ease,margin .38s ease;margin-bottom:0}
+.slide.open{grid-template-rows:1fr;opacity:1;margin-bottom:14px}
+.slide>.modal{min-height:0;overflow:hidden;max-height:none;max-width:none;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(16,32,64,.08);padding:0 16px}
+.slide.open>.modal{padding:16px;overflow:visible}
+.slide>.modal h3 .x{display:none}
+#payBtn.on{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.upd-bar{background:#e7f1fb;border:1px solid #b9d7f3;border-radius:12px;padding:10px 12px 10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.upd-bar b{color:var(--navy)}
+@media print{.upd-bar{display:none!important}}
+.lock-scr{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + var(--safe-area-inset-top,env(safe-area-inset-top))) 20px 20px;user-select:none;-webkit-user-select:none}
+.lock-scr.show{display:flex}
+.lk-title{font-size:24px;font-weight:700;margin-bottom:28px}
+.lk-msg{font-size:15px;opacity:.9;min-height:20px}
+.lk-dots{display:flex;gap:18px;margin:18px 0 8px}
+.lk-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
+.lk-dots i.on{background:#fff}
+.lk-dots.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.lk-err{color:#ffb4b4;font-size:13px;min-height:18px;margin-bottom:18px;text-align:center}
+.lk-pad{display:grid;grid-template-columns:repeat(3,72px);gap:16px 26px}
+.lk-pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px;cursor:pointer}
+.lk-pad button:active{background:rgba(255,255,255,.3)}
+.lk-pad .lk-sm{font-size:14px;background:transparent;font-weight:600}
+.auth-scr{z-index:210;justify-content:flex-start;padding-top:calc(18vh + var(--safe-area-inset-top,env(safe-area-inset-top)))}
+.auth-form{display:none;flex-direction:column;gap:12px;width:100%;max-width:340px}
+.auth-scr.ready .auth-form{display:flex}.auth-scr.ready #authLoading{display:none}
+.auth-form input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:14px;font-size:16px;border-radius:10px}
+.auth-form input::placeholder{color:rgba(255,255,255,.65)}
+.auth-main{background:#fff;color:var(--navy);padding:14px;font-size:16px;margin-top:6px}
+.auth-alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:13px;font-size:15px}
+.auth-form .auth-link{color:#cfe3ff;align-self:center}
+.btn:disabled{opacity:.5}
+@media print{.lock-scr{display:none!important}}
+#syncBox .f{margin-bottom:8px}
+.sync-st{font-size:14px;margin-bottom:10px;line-height:1.5}
+.sync-st .ok{color:var(--green);font-weight:600}.sync-st .err{color:var(--red);font-weight:600}
+.linkbtn{background:none;border:0;color:var(--blue);font-size:13px;cursor:pointer;padding:6px 0;font-weight:600}
+.actgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.actgrid .btn{padding:11px 8px}
+#tab-history .cards .card:last-child{grid-column:1/-1}
+@media(min-width:768px){#tab-history .cards{grid-template-columns:repeat(5,1fr)}#tab-history .cards .card:last-child{grid-column:auto}}
+@media print{.actgrid{display:none!important}}
+.ios-steps{font-size:14px;line-height:1.7}
+@media print{.stbar,header .hr,.tabs,.row,.back,.modal-bg,.pend-bar,.side,.bnav{display:none!important}body{background:#fff}.split{display:block!important}}
+
+/* ---------- MOSH ---------- */
+:root{--navy:#00574b;--navy2:#003d34;--blue:#00796b}
+.party-list{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:768px){.party-list{grid-template-columns:1fr 1fr}}
+.pcard{position:relative;border-radius:18px;padding:18px 20px;color:#fff;cursor:pointer;overflow:hidden;box-shadow:0 14px 30px -12px rgba(0,40,35,.55);transition:transform .15s}
+.pcard:active{transform:scale(.985)}
+.pcard::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);right:-80px;top:-110px}
+.pcard>*{position:relative}
+.pc-top{display:flex;justify-content:space-between;align-items:center}
+.pc-name{font-size:19px;font-weight:700}
+.pc-chev{font-size:26px;opacity:.8}
+.pc-bal{margin-top:14px}
+.pc-bal small{display:block;font-size:12px;opacity:.85;letter-spacing:.3px}
+.pc-bal b{display:inline-block;font-size:30px;font-weight:700;margin-top:2px}
+.pc-sub{display:flex;gap:18px;margin-top:14px;font-size:12px;opacity:.92;flex-wrap:wrap}
+.pc-sub b{display:block;font-size:14px}
+.actgrid{grid-template-columns:1fr 1fr}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl">
+    <button class="icon-btn burger" title="Menu" onclick="openSide()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div><h1>MOSH</h1></div>
+  </div>
+  <div class="hr">
+    <button class="icon-btn" title="Menu" onclick="toggleMenu(event)">⋮</button>
+    <div class="menu" id="menu">
+      <button onclick="openSettings()">Settings</button>
+      <button onclick="openReport()">Monthly Report</button>
+      <hr>
+      <button class="printBtn" onclick="window.print()">Print</button>
+      <button class="installBtn" onclick="installApp()" style="display:none">Install App</button>
+    </div>
+  </div>
+</header>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+
+<div class="layout">
+<div class="side-bg" id="sideBg" onclick="closeSide()"></div>
+<nav class="side" id="side">
+  <div class="side-head"><b>Menu</b><button onclick="closeSide()" title="Close">×</button></div>
+  <button data-tab="home" class="active">Parties</button>
+  <button data-tab="history">History</button>
+  <hr>
+  <button class="sbtn" onclick="closeSide();openReport()">Monthly Report</button>
+  <button class="sbtn" onclick="closeSide();openSettings()">Settings</button>
+  <button class="sbtn printBtn" onclick="closeSide();window.print()">Print</button>
+  <button class="sbtn installBtn" onclick="closeSide();installApp()" style="display:none">Install App</button>
+</nav>
+<div class="wrap">
+  <div id="home">
+    <div id="updBar"></div>
+    <div class="cards">
+      <div class="card tapbal" data-k="tDue"><div class="lbl">Total Receivable</div><div class="val blue" id="tDue">0</div></div>
+      <div class="card"><div class="lbl">Entries</div><div class="val" id="tCount">0</div></div>
+      <div class="card"><div class="lbl">Paid by bKash</div><div class="val red" id="tPaid">0</div></div>
+      <div class="card"><div class="lbl">Received by Bank</div><div class="val green" id="tRecv">0</div></div>
+    </div>
+    <h2 class="page-title" id="pageTitle">Parties</h2>
+
+    <div id="tab-home"><div id="partyList" class="party-list"></div></div>
+
+    <div id="tab-history" style="display:none">
+      <div class="row">
+        <input type="date" id="hFrom" style="flex:1;min-width:130px">
+        <input type="date" id="hTo" style="flex:1;min-width:130px">
+      </div>
+      <div class="chips" id="hParty"></div>
+      <div class="chips" id="hTypes">
+        <button data-t="">All types</button><button data-t="pay">Paid by bKash</button><button data-t="recv">Received by Bank</button>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="lbl">Paid by bKash</div><div class="val red" id="hP">0</div></div>
+        <div class="card"><div class="lbl">Received by Bank</div><div class="val green" id="hR">0</div></div>
+      </div>
+      <div class="ledger" id="hLedger"></div>
+    </div>
+  </div>
+
+  <!-- party statement -->
+  <div id="statement" style="display:none">
+    <div class="stbar">
+      <button class="back" onclick="goHome()">‹ Parties</button>
+      <div class="accmenu-wrap">
+        <button class="icon-btn dots" title="Options" onclick="toggleStMenu(event,'accMenu')">⋮</button>
+        <div class="menu" id="accMenu">
+          <button onclick="closeMenu();sharePdf('sLedger')">Share Statement</button>
+          <button onclick="closeMenu();downloadPdf('sLedger')">Download Statement</button>
+          <button class="printBtn" onclick="closeMenu();window.print()">Print Statement</button>
+          <hr>
+          <button onclick="closeMenu();renameParty()">Rename Party</button>
+        </div>
+      </div>
+    </div>
+    <div class="split"><div>
+    <div class="hero" id="stHero">
+      <div class="n" id="sName"></div>
+      <div class="t">Party ledger</div>
+      <div class="big" id="sBal">0</div><div class="lb" id="sBalLbl">Receivable</div>
+      <div class="sub2"><div>Paid by bKash<b id="sPaid">0</b></div><div>Received by Bank<b id="sRecv">0</b></div><div>Entries<b id="sCount">0</b></div></div>
+    </div>
+    <div class="actgrid">
+      <button class="btn btn-r" onclick="openTxn('pay')">− Pay by bKash</button>
+      <button class="btn btn-g" onclick="openTxn('recv')">+ Received by Bank</button>
+    </div>
+    </div><div>
+    <div class="row stmt-period">
+      <input type="date" id="sFrom" style="flex:1;min-width:130px">
+      <input type="date" id="sTo" style="flex:1;min-width:130px">
+    </div>
+    <div id="sLedger"></div>
+    </div></div>
+  </div>
+</div>
+</div>
+
+<!-- entry form -->
+<div class="modal-bg" id="txnModal"><div class="modal">
+  <h3><span id="txnTitle">Entry</span><button class="x" onclick="closeModal('txnModal')">×</button></h3>
+  <div class="f"><label>Party</label><input id="tPartyName" disabled></div>
+  <div class="f"><label>Date *</label><input type="date" id="tDate"></div>
+  <div class="f"><label>Amount (৳) *</label><input type="number" id="tAmt" placeholder="0" inputmode="decimal"></div>
+  <div id="tPayWrap"><div class="f"><label>bKash Number *</label><input id="pNum" type="tel" inputmode="numeric" autocomplete="off"></div></div>
+  <div id="tRecvWrap">
+    <div class="f"><label>Bank Name *</label><input id="rBank" autocomplete="off"></div>
+    <div class="f"><label>Account / Reference No.</label><input id="rRef" autocomplete="off"></div>
+  </div>
+  <div class="f"><label id="tNoteLbl">Note</label><input id="tNote"></div>
+  <div class="mbtns"><button class="btn btn-o" onclick="closeModal('txnModal')">Cancel</button><button class="btn btn-p" id="tSave" onclick="saveTxn()">Save</button></div>
+</div></div>
+
+<!-- monthly report -->
+<div class="modal-bg" id="repModal"><div class="modal">
+  <h3><span>Monthly Report</span><button class="x" onclick="closeModal('repModal')">×</button></h3>
+  <div class="f"><label>Report</label>
+    <div class="seg" id="repKind"><button type="button" data-k="month" class="on" onclick="repKind('month')">Monthly</button><button type="button" data-k="all" onclick="repKind('all')">All data (full history)</button></div></div>
+  <div class="f" id="repMonthWrap"><label>Month</label><input type="month" id="repMonth"></div>
+  <div id="repInfo" class="sync-st muted"></div>
+  <div class="mbtns"><button class="btn btn-o" onclick="reportOut('download')">Download PDF</button><button class="btn btn-p" onclick="reportOut('share')">Share PDF</button></div>
+</div></div>
+
+<!-- settings -->
+<div class="modal-bg" id="setModal"><div class="modal">
+  <h3><span>Settings</span><button class="x" onclick="closeModal('setModal')">×</button></h3>
+  <div class="box"><div class="st">Party Names</div>
+    <div id="partyNames"></div>
+    <button class="btn btn-p btn-sm" onclick="savePartyNames()">Save names</button></div>
+  <div class="box"><div class="st">Balance Privacy</div>
+    <label class="chk" style="background:#f6f7f9;border-color:var(--line);color:var(--text)"><input type="checkbox" id="hideBalInput" onchange="saveHideBal()"> Hide balances</label></div>
+  <div class="box"><div class="st">Online Sync</div><div id="syncBox"></div></div>
+  <div class="box"><div class="st">App Lock PIN</div><div id="pinBox"></div></div>
+  <div class="box"><div class="st">Backup</div>
+    <div class="row" style="margin:0"><button class="btn btn-p" style="flex:1" onclick="exportData()">Download</button><button class="btn btn-o" style="flex:1" onclick="$('importFile').click()">Restore</button></div></div>
+  <div class="box"><div class="st">App Version</div><div id="verBox"></div></div>
+  <div class="box"><div class="st red">Reset App</div>
+    <button class="btn btn-r btn-sm" onclick="clearAll()">Erase All Data</button></div>
+</div></div>
+
+<!-- iOS install help -->
+<div class="modal-bg" id="iosModal"><div class="modal">
+  <h3><span>Install on iPhone / iPad</span><button class="x" onclick="closeModal('iosModal')">×</button></h3>
+  <div class="ios-steps">1. Open this page in <b>Safari</b>.<br>2. Tap the <b>Share</b> button (square with ↑ arrow).<br>3. Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</div>
+  <div class="mbtns"><button class="btn btn-p" onclick="closeModal('iosModal')">OK</button></div>
+</div></div>
+
+<div id="auth" class="lock-scr auth-scr">
+  <div class="lk-title">MOSH</div>
+  <div id="authLoading" class="lk-msg">Loading…</div>
+  <form id="authForm" class="auth-form" onsubmit="event.preventDefault();syncLogin(false)">
+    <input type="email" id="syEmail" placeholder="Email" autocomplete="email" autocapitalize="off">
+    <input type="password" id="syPass" placeholder="Password" autocomplete="current-password">
+    <button type="submit" class="btn auth-main">Sign in</button>
+    <button type="button" class="btn auth-alt" onclick="syncLogin(true)">Create account</button>
+    <button type="button" class="linkbtn auth-link" onclick="syncReset()">Forgot password?</button>
+  </form>
+</div>
+<div id="lock" class="lock-scr">
+  <div class="lk-title">MOSH</div>
+  <div class="lk-msg" id="lkMsg">Enter PIN</div>
+  <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="lk-err" id="lkErr"></div>
+  <div class="lk-pad">
+    <button onclick="pinKey(1)">1</button><button onclick="pinKey(2)">2</button><button onclick="pinKey(3)">3</button>
+    <button onclick="pinKey(4)">4</button><button onclick="pinKey(5)">5</button><button onclick="pinKey(6)">6</button>
+    <button onclick="pinKey(7)">7</button><button onclick="pinKey(8)">8</button><button onclick="pinKey(9)">9</button>
+    <button class="lk-sm" id="lkLeft" onclick="pinLeft()"></button><button onclick="pinKey(0)">0</button><button class="lk-sm" onclick="pinKey(-1)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
+  </div>
+</div>
+
+<!-- Monthly report -->
+<div class="modal-bg" id="repModal"><div class="modal">
+  <h3><span>Monthly Report</span><button class="x" onclick="closeModal('repModal')">×</button></h3>
+  <div class="f"><label>Report</label>
+    <div class="seg" id="repKind"><button type="button" data-k="month" class="on" onclick="repKind('month')">Monthly</button><button type="button" data-k="all" onclick="repKind('all')">All data (full history)</button></div></div>
+  <div class="f" id="repMonthWrap"><label>Month</label><input type="month" id="repMonth"></div>
+  <div id="repInfo" class="sync-st muted"></div>
+  <div class="mbtns"><button class="btn btn-o" onclick="reportOut('download')">Download PDF</button><button class="btn btn-p" onclick="reportOut('share')">Share PDF</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase.js"></script>
+<script>
+const KEY='mosh_v1';
+const APP_BUILD=0; // set by the Android build workflow (GitHub run number)
+const APP_VERSION='dev'; // set by the build from version.txt
+const REPO='muhammadiafinance-sudo/-MOSH-',APK_URL='https://github.com/'+REPO+'/releases/download/apk/MOSH.apk';
+const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+if(isNative)document.documentElement.classList.add('native');
+const $=id=>document.getElementById(id);
+let curAcc=null;  // id of the party whose statement is open
+const LOCK_AFTER=30000;let manualLogin=false,awayAt=0,pinBuf='',pinMode='unlock',pinFirst='',pinFails=0,pinWaitUntil=0,pinDone=null;
+let fbAuth=null,fbFs=null,fbUser=null,fbUnsub=null,pushTimer=null,lastRemote=null,syncState='off',syncErr='',lastSync=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r2=n=>Math.round((n||0)*100)/100;
+const tk=n=>'৳ '+r2(n).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const sTk=n=>(n<0?'−':'+')+tk(Math.abs(n));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)+', '+y;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+// Balances stay masked until tapped; each tap reveals only that balance (keyed) for 10 seconds.
+const shownBal=new Map();
+const balHidden=k=>db.hideBal!==false&&!shownBal.has(k);
+const balTxt=(n,k)=>balHidden(k)?'৳ •••••':tk(n);
+const balHtml=(n,k)=>balHidden(k)?'<span class="masked">৳ •••••</span>':tk(n);
+const byTime=(a,b)=>a.date===b.date?(a.created||0)-(b.created||0):(a.date<b.date?-1:1);
+
+/* ---------- data model ----------
+   Two parties. Balance per party = paid to them by bKash − received from them by bank (positive: party owes you).
+   txns: {id,type:'pay'|'recv',party,amount,date,note,created, num (bKash) | bank,ref} */
+const DEFAULT_PARTIES=[{id:'shopon',name:'Shopon Group',color:5},{id:'modina',name:'Modina Group',color:0}];
+function fresh(keep){return {parties:DEFAULT_PARTIES.map(p=>Object.assign({},p)),txns:[],version:1,hideBal:keep&&keep.hideBal};}
+let db=fresh();
+const partyOf=id=>db.parties.find(p=>p.id===id);
+const partyName=id=>(partyOf(id)||{name:'(party)'}).name;
+const CARD_COLORS=['#0b3d75,#1565c0','#1b5e20,#43a047','#6a1b9a,#ab47bc','#b71c1c,#e53935','#e65100,#fb8c00','#004d40,#00897b','#263238,#546e7a','#880e4f,#d81b60'];
+const cardBg=p=>'linear-gradient(135deg,'+(CARD_COLORS[p.color]||CARD_COLORS[0])+')';
+
+/* ---------- storage ---------- */
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('Could not save!');}}
+function save(){saveLocal();queuePush();}
+function normalize(){
+  if(!Array.isArray(db.parties)||!db.parties.length)db.parties=fresh().parties;
+  DEFAULT_PARTIES.forEach(d=>{if(!partyOf(d.id))db.parties.push(Object.assign({},d));});
+  if(!Array.isArray(db.txns))db.txns=[];db.version=1;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.txns)db=d;}catch(e){}normalize();}
+
+/* ---------- calculations ---------- */
+const sorted=()=>db.txns.slice().sort(byTime);
+const signed=t=>t.type==='pay'?t.amount:-t.amount;
+function partyStats(id){let paid=0,recv=0,n=0;db.txns.forEach(t=>{if(t.party!==id)return;n++;if(t.type==='pay')paid+=t.amount;else recv+=t.amount;});return {paid,recv,n,bal:paid-recv};}
+function txTitle(t){return t.type==='pay'?'Paid by bKash':'Received by Bank';}
+function txSub(t){return t.type==='pay'?subJoin(t.num?'bKash '+esc(t.num):'',esc(t.note)):subJoin(esc(t.bank),t.ref?'Ref '+esc(t.ref):'',esc(t.note));}
+// statement rows for a party, oldest first (debit = paid by bKash, credit = received by bank)
+function partyRows(id){return sorted().filter(t=>t.party===id).map(t=>({date:t.date,title:txTitle(t),sub:txSub(t),amt:signed(t)}));}
+const balLabel=b=>b>0?'Receivable (party owes you)':b<0?'Payable (you owe party)':'Settled';
+
+/* ---------- home ---------- */
+function render(){
+  let due=0,paid=0,recv=0;db.parties.forEach(p=>{const s=partyStats(p.id);due+=s.bal;paid+=s.paid;recv+=s.recv;});
+  $('tDue').textContent=balTxt(due,'tDue');$('tPaid').textContent=tk(paid);$('tRecv').textContent=tk(recv);$('tCount').textContent=db.txns.length;
+  renderParties();renderHistory();
+  if(curAcc)renderStatement();
+}
+function renderParties(){
+  $('partyList').innerHTML=db.parties.map(p=>{const s=partyStats(p.id),k='p:'+p.id;return `
+    <div class="pcard" style="background:${cardBg(p)}" onclick="openParty('${p.id}')">
+      <div class="pc-top"><div class="pc-name">${esc(p.name)}</div><div class="pc-chev">›</div></div>
+      <div class="pc-bal tapbal" data-k="${k}"><small>${balLabel(s.bal)}</small><b>${balHtml(Math.abs(s.bal),k)}</b></div>
+      <div class="pc-sub"><div>Paid by bKash<b>${tk(s.paid)}</b></div><div>Received by Bank<b>${tk(s.recv)}</b></div><div>Entries<b>${s.n}</b></div></div>
+    </div>`;}).join('');
+}
+
+/* ---------- party statement ---------- */
+function openParty(id){curAcc=id;$('sFrom').value='';$('sTo').value='';$('home').style.display='none';$('statement').style.display='block';renderStatement();window.scrollTo(0,0);}
+function goHome(){closeMenu();curAcc=null;$('statement').style.display='none';$('home').style.display='block';render();}
+function renderStatement(){
+  const p=partyOf(curAcc);if(!p)return goHome();
+  const s=partyStats(p.id);
+  $('sName').textContent=p.name;$('stHero').style.background=cardBg(p);
+  $('sBal').textContent=tk(Math.abs(s.bal));$('sBalLbl').textContent=balLabel(s.bal);
+  $('sPaid').textContent=tk(s.paid);$('sRecv').textContent=tk(s.recv);$('sCount').textContent=s.n;
+  $('sLedger').innerHTML=stmtHTML({doc:'Party Ledger Statement',name:p.name,meta:[['Party',p.name],['Balance basis','Paid - Received']],
+    rows:partyRows(p.id),opening:0,from:$('sFrom').value,to:$('sTo').value},'sLedger');
+}
+function renameParty(){const p=partyOf(curAcc);if(!p)return;const n=prompt('Party name',p.name);if(!n||!n.trim())return;p.name=n.trim();p.upd=Date.now();save();render();toast('Renamed');}
+
+/* ---------- entries ---------- */
+let txnType='pay';
+function openTxn(type){
+  txnType=type;const pay=type==='pay';
+  $('txnTitle').textContent=pay?'Pay by bKash':'Received by Bank';$('tSave').className=pay?'btn btn-r':'btn btn-g';
+  $('tPartyName').value=partyName(curAcc);
+  $('tPayWrap').style.display=pay?'block':'none';$('tRecvWrap').style.display=pay?'none':'block';
+  $('tNoteLbl').textContent=pay?'Note':'Narration';
+  ['tAmt','tNote','pNum','rBank','rRef'].forEach(id=>$(id).value='');$('tDate').value=today();
+  $('txnModal').classList.add('show');setTimeout(()=>$('tAmt').focus(),100);
+}
+function saveTxn(){
+  const amt=+$('tAmt').value;if(!amt||amt<=0)return toast('Enter a valid amount');
+  const date=$('tDate').value;if(!date)return toast('Select date');
+  const t={id:uid(),type:txnType,party:curAcc,amount:amt,date,note:$('tNote').value.trim(),created:Date.now()};
+  if(txnType==='pay'){t.num=$('pNum').value.trim();if(!t.num)return toast('Enter bKash number');}
+  else{t.bank=$('rBank').value.trim();t.ref=$('rRef').value.trim();if(!t.bank)return toast('Enter bank name');}
+  if(!confirm((txnType==='pay'?'Pay '+tk(amt)+' by bKash to ':'Received '+tk(amt)+' by bank from ')+partyName(curAcc)+'?\nEntries cannot be deleted later.'))return;
+  db.txns.push(t);save();closeModal('txnModal');render();toast(txnType==='pay'?'bKash payment saved':'Bank receipt saved');
+}
+let inlineTxn=false;function closeTxn(){closeModal('txnModal');}
+
+/* ---------- history ---------- */
+const hTypes=new Set(),hParties=new Set();
+function renderHistory(){
+  const f=$('hFrom').value,to=$('hTo').value;let p=0,r=0;const rows=[];
+  sorted().forEach(t=>{
+    if((f&&t.date<f)||(to&&t.date>to)||(hTypes.size&&!hTypes.has(t.type))||(hParties.size&&!hParties.has(t.party)))return;
+    if(t.type==='pay')p+=t.amount;else r+=t.amount;
+    rows.push({date:t.date,amt:t.type==='pay'?-t.amount:t.amount,title:txTitle(t),sub:subJoin(esc(partyName(t.party)),txSub(t))});
+  });
+  $('hP').textContent=tk(p);$('hR').textContent=tk(r);
+  $('hLedger').innerHTML=ledgerHTML(rows.reverse(),'No entries');
+}
+function paintChips(){
+  $('hParty').innerHTML='<button data-p="">All parties</button>'+db.parties.map(x=>`<button data-p="${x.id}">${esc(x.name)}</button>`).join('');
+  document.querySelectorAll('#hParty button').forEach(b=>b.classList.toggle('on',b.dataset.p?hParties.has(b.dataset.p):!hParties.size));
+  document.querySelectorAll('#hTypes button').forEach(b=>b.classList.toggle('on',b.dataset.t?hTypes.has(b.dataset.t):!hTypes.size));
+}
+
+/* ---------- settings, backup ---------- */
+function openSettings(){closeMenu();
+  $('partyNames').innerHTML=db.parties.map(p=>`<div class="f"><input data-id="${p.id}" value="${esc(p.name)}"></div>`).join('');
+  $('hideBalInput').checked=db.hideBal!==false;renderSync();renderUpdate();$('setModal').classList.add('show');}
+function savePartyNames(){document.querySelectorAll('#partyNames input').forEach(i=>{const p=partyOf(i.dataset.id),n=i.value.trim();if(p&&n&&n!==p.name){p.name=n;p.upd=Date.now();}});save();render();paintChips();toast('Names saved');}
+async function exportData(){
+  closeMenu();const name='mosh-backup-'+today()+'.json';
+  if(isNative){
+    try{const P=Capacitor.Plugins;const r=await P.Filesystem.writeFile({path:name,data:JSON.stringify(db,null,2),directory:'CACHE',encoding:'utf8'});
+      await P.Share.share({title:'MOSH backup',text:name,files:[r.uri],dialogTitle:'Save or send backup'});
+    }catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Backup failed: '+(e&&e.message||e));}
+    return;
+  }
+  blobDownload(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),name);toast('Backup downloaded');
+}
+function importData(e){
+  closeMenu();const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.txns||!d.parties)throw 0;
+    if(!confirm('Replace current data with this backup?'))return;
+    db=Object.assign(d,{hideBal:db.hideBal});normalize();save();curAcc=null;closeModal('setModal');goHome();toast('Backup restored');}catch(err){toast('Invalid backup file');}};
+  r.readAsText(f);e.target.value='';
+}
+function clearAll(){
+  if(!confirm('Erase ALL entries'+(fbUser?' on every device synced to this login':'')+'? Download a backup first!'))return;
+  if(prompt('Type ERASE to confirm')!=='ERASE')return toast('Cancelled');
+  db=Object.assign(fresh(db),{resetAt:Date.now(),pin:db.pin});save();closeModal('setModal');goHome();toast('All data erased');
+}
+
+/* ---------- sync merge (parties by id, entries union by id) ---------- */
+const EMPTY={parties:[],txns:[]};
+function mergeDb(a,b){
+  b=b||EMPTY;
+  const resetAt=Math.max(a.resetAt||0,b.resetAt||0);
+  const ps=new Map();[...(a.parties||[]),...(b.parties||[])].forEach(x=>{const o=ps.get(x.id);if(!o||(x.upd||0)>(o.upd||0))ps.set(x.id,x);});
+  DEFAULT_PARTIES.forEach(d=>{if(!ps.has(d.id))ps.set(d.id,Object.assign({},d));});
+  const txs=new Map();[...(a.txns||[]),...(b.txns||[])].forEach(t=>{if(!txs.has(t.id))txs.set(t.id,t);});
+  const pin=((b.pin&&b.pin.upd)||0)>((a.pin&&a.pin.upd)||0)?b.pin:a.pin;
+  const order=DEFAULT_PARTIES.map(d=>d.id);
+  return {
+    parties:[...ps.values()].sort((x,y)=>{const i=order.indexOf(x.id),j=order.indexOf(y.id);return (i<0?99:i)-(j<0?99:j)||(x.id<y.id?-1:1);}),
+    txns:[...txs.values()].filter(t=>(t.created||0)>=resetAt).sort((x,y)=>(x.created||0)-(y.created||0)||(x.id<y.id?-1:1)),
+    resetAt,version:1,pin:pin||null
+  };
+}
+
+/* ---------- reports ---------- */
+const ymName=ym=>MON[+ym.slice(5)-1]+' '+ym.slice(0,4);
+const monthEnd=ym=>{const [y,m]=ym.split('-').map(Number);return ym+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');};
+const dmy=d=>d?d.split('-').reverse().join('-'):'';
+let repMode='month';
+function repKind(k){repMode=k;document.querySelectorAll('#repKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('repMonthWrap').style.display=k==='month'?'block':'none';repInfo();}
+function openReport(){closeMenu();$('repMonth').value=today().slice(0,7);repKind('month');$('repModal').classList.add('show');}
+function repRange(){
+  if(repMode==='all'){const ds=db.txns.map(t=>t.date).sort();return {from:ds[0]||today(),to:today(),label:'Full History',file:'Full-History-'+today()};}
+  const ym=$('repMonth').value;return ym?{from:ym+'-01',to:monthEnd(ym),label:ymName(ym),file:ym,ym}:null;
+}
+function repInfo(){const r=repRange();if(!r)return;const n=db.txns.filter(t=>t.date>=r.from&&t.date<=r.to).length;
+  $('repInfo').textContent=r.label+' · '+fmtD(r.from)+' – '+fmtD(r.to)+' · '+n+' entr'+(n===1?'y':'ies');}
+function entryDetail(t){const parts=['Party: '+partyName(t.party)];
+  if(t.type==='pay')parts.push('Method: bKash','bKash number: '+(t.num||''));else parts.push('Method: Bank','Bank: '+(t.bank||''),'Account / Ref: '+(t.ref||'-'));
+  if(t.note)parts.push((t.type==='pay'?'Note: ':'Narration: ')+t.note);return pdfTxt(parts.join('\n'));}
+function makeReport(R){
+  const {jsPDF,autoTable}=window.PDFLIB,doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=15,CW=W-2*M,NAVY=[0,77,64],INK=[33,37,41],MUT=[108,117,125],LINE=[222,226,230],SOFT=[245,249,248],GREEN=[25,120,62],RED=[190,30,45];
+  const {from,to}=R,isAll=!R.ym,all=sorted().filter(t=>t.date>=from&&t.date<=to);
+  const ps=db.parties.map(p=>({p,d:stmtData({name:p.name,meta:[],rows:partyRows(p.id),opening:0,from,to})}));
+  let paid=0,recv=0,np=0,nr=0;all.forEach(t=>{if(t.type==='pay'){paid+=t.amount;np++;}else{recv+=t.amount;nr++;}});
+  const close=ps.reduce((x,o)=>x+o.d.close,0),open=ps.reduce((x,o)=>x+o.d.open,0);
+  const fp=sha256(JSON.stringify(all.map(t=>[t.id,t.type,t.party,t.date,t.amount]))).toUpperCase(),RID='MR-'+(R.ym||'ALL').replace('-','')+'-'+fp.slice(0,8);
+  const now=new Date(),stamp=fmtD(today())+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const txt=(s,x,y,o)=>doc.text(String(s),x,y,o||{});
+  const font=(st,sz,c)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...(c||INK));};
+  let sec=0,y=0;
+  const need=h=>{if(y+h>H-22){doc.addPage();y=24;}};
+  const heading=(t,sub)=>{need(22);sec++;font('bold',11.5,NAVY);txt(sec+'.  '+t,M,y);if(sub){font('normal',8,MUT);txt(sub,W-M,y,{align:'right'});}
+    doc.setDrawColor(...NAVY);doc.setLineWidth(.5);doc.line(M,y+2,W-M,y+2);y+=7;};
+  const TB=o=>{autoTable(doc,Object.assign({startY:y,margin:{left:M,right:M,top:24,bottom:20},theme:'plain',rowPageBreak:'avoid',
+      styles:{font:'helvetica',fontSize:8.2,cellPadding:{top:2.1,bottom:2.1,left:2.2,right:2.2},textColor:INK,lineColor:LINE,lineWidth:{bottom:.15},valign:'top'},
+      headStyles:{fillColor:[230,242,239],textColor:NAVY,fontStyle:'bold',fontSize:7.4,lineWidth:{bottom:.5},lineColor:NAVY},alternateRowStyles:{fillColor:[251,253,252]}},o));y=doc.lastAutoTable.finalY+9;};
+  const num=i=>({didParseCell:h=>{if(i.includes(h.column.index))h.cell.styles.halign='right';}});
+  const totRow=c=>c.map(x=>typeof x==='object'?x:{content:x,styles:{fontStyle:'bold',textColor:NAVY,fillColor:[230,242,239]}});
+  const span=(t,n)=>({content:t,colSpan:n,styles:{fontStyle:'bold',textColor:NAVY,fillColor:[230,242,239]}});
+  y=36;font('bold',20,NAVY);txt(isAll?'Complete Records Report':'Monthly Party Report',M,y);
+  y+=7;font('normal',10,MUT);txt((isAll?'All records':'Reporting period')+':  '+pdfTxt(fmtD(from))+'  to  '+pdfTxt(fmtD(to)),M,y);
+  y+=8;const info=[['Report ID',RID],['Prepared for',fbUser&&fbUser.email?pdfTxt(fbUser.email):'MOSH account holder'],['Generated',pdfTxt(stamp)],['Currency','BDT (Bangladeshi Taka)'],['Entries in period',String(all.length)],['Parties',String(db.parties.length)]];
+  doc.setFillColor(...SOFT);doc.setDrawColor(...LINE);doc.roundedRect(M,y,CW,24,1.5,1.5,'FD');
+  info.forEach((r,i)=>{const cx=M+5+(i%3)*(CW/3),cy=y+7+Math.floor(i/3)*10;font('bold',6.6,MUT);txt(r[0].toUpperCase(),cx,cy);font('normal',9,INK);txt(r[1],cx,cy+4.2);});
+  y+=32;
+  const kf=[['Total receivable',close,NAVY,'as on '+fmtD(to)],['Paid by bKash',paid,RED,np+' payment(s) in period'],['Received by bank',recv,GREEN,nr+' receipt(s) in period'],['Net change',paid-recv,[80,52,170],'paid - received in period']];
+  const kw=(CW-6)/4;kf.forEach((k,i)=>{const x=M+i*(kw+2);doc.setFillColor(255,255,255);doc.setDrawColor(...LINE);doc.roundedRect(x,y,kw,22,1.5,1.5,'FD');
+    doc.setFillColor(...k[2]);doc.rect(x,y,1.2,22,'F');font('bold',6.4,MUT);doc.text(doc.splitTextToSize(k[0].toUpperCase(),kw-6),x+4,y+5);
+    font('bold',11.5,k[2]);txt(fmtN(k[1]),x+4,y+14);font('normal',6.6,MUT);txt(pdfTxt(k[3]),x+4,y+19);});
+  y+=31;
+  heading('Party balances','Balance = paid by bKash - received by bank');
+  const pb=ps.map((o,i)=>[String(i+1),pdfTxt(o.p.name),fmtN(o.d.open),fmtN(o.d.cr),fmtN(o.d.dr),fmtN(o.d.close),o.d.close>0?'Receivable':o.d.close<0?'Payable':'Settled']);
+  const st=ps.reduce((x,o)=>(x[0]+=o.d.open,x[1]+=o.d.cr,x[2]+=o.d.dr,x[3]+=o.d.close,x),[0,0,0,0]);
+  pb.push(totRow([span('Total',2)].concat(st.map(fmtN),[''])));
+  TB(Object.assign(num([2,3,4,5]),{head:[['#','Party','Opening','Paid (bKash)','Received (bank)','Closing','Status']],body:pb,
+    columnStyles:{0:{cellWidth:7},3:{textColor:RED},4:{textColor:GREEN},5:{fontStyle:'bold'}}}));
+  const stmtTable=d=>{const b=[totRow([span('Closing balance   (paid '+fmtN(d.cr)+',  received '+fmtN(d.dr)+')',4),fmtN(d.close)])];
+    d.rows.forEach(r=>b.push([dmy(r.date),pdfTxt(r.title)+(r.sub?'\n'+pdfTxt(r.sub):''),r.amt>0?fmtN(r.amt):'',r.amt<0?fmtN(-r.amt):'',fmtN(r.bal)]));
+    if(!d.rows.length)b.push([{content:'No entries in this period',colSpan:5,styles:{halign:'center',textColor:MUT,fontStyle:'italic'}}]);
+    b.push([{content:'Balance brought forward',colSpan:4,styles:{fontStyle:'bold',textColor:NAVY,fillColor:SOFT}},{content:fmtN(d.open),styles:{fontStyle:'bold',textColor:NAVY,fillColor:SOFT}}]);
+    TB(Object.assign(num([2,3,4]),{head:[['Date','Particulars','Paid (bKash)','Received (bank)','Balance']],body:b,
+      columnStyles:{0:{cellWidth:21},2:{cellWidth:27,textColor:RED},3:{cellWidth:27,textColor:GREEN},4:{cellWidth:27,fontStyle:'bold'}}}));};
+  heading('Party statements','One per party, newest first');
+  ps.forEach(o=>{need(30);doc.setFillColor(...SOFT);doc.rect(M,y-4,CW,8,'F');font('bold',9.2,NAVY);txt(pdfTxt(o.p.name),M+2.5,y+1.4);
+    font('normal',8,MUT);txt(o.d.close>0?'Receivable':o.d.close<0?'Payable':'Settled',W-M-2.5,y+1.4,{align:'right'});y+=6;stmtTable(o.d);});
+  heading('Detailed entry log','Every entry in date order, full details');
+  const eb=all.map((t,i)=>[String(i+1),dmy(t.date),String(t.id).slice(-6).toUpperCase(),t.type==='pay'?'Paid by bKash':'Received by bank',entryDetail(t),fmtN(t.amount)]);
+  TB(Object.assign(num([5]),{head:[['#','Date','Ref','Type','Details','Amount']],body:eb.length?eb:[[{content:'No entries in this period',colSpan:6,styles:{halign:'center',textColor:MUT,fontStyle:'italic'}}]],
+    columnStyles:{0:{cellWidth:8},1:{cellWidth:20},2:{cellWidth:17,fontSize:7,textColor:MUT},3:{cellWidth:28},5:{cellWidth:25,fontStyle:'bold'}}}));
+  need(30);doc.setDrawColor(...LINE);doc.setFillColor(...SOFT);doc.roundedRect(M,y,CW,24,1.5,1.5,'FD');
+  font('bold',8.4,NAVY);txt('Record integrity',M+4,y+6);font('normal',7.6,INK);
+  doc.text(doc.splitTextToSize('This report lists every entry recorded for the period with its full details and the opening and closing balance of every party. '+
+    (isAll?'It contains the complete history and is sufficient to re-create all records.':'Kept together with the reports of earlier months, it is sufficient to re-create all records.'),CW-8),M+4,y+11);
+  font('normal',6.8,MUT);txt('Fingerprint (SHA-256): '+fp,M+4,y+21);
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFillColor(...NAVY);doc.rect(0,0,W,i===1?24:14,'F');
+    font('bold',i===1?16:11,[255,255,255]);txt('MOSH',M,i===1?14:9.3);
+    font('normal',8,[200,232,226]);txt((isAll?'Complete Records Report':'Monthly Party Report')+'  |  '+pdfTxt(R.label),W-M,i===1?11:9.3,{align:'right'});
+    if(i===1){font('normal',7.5,[200,232,226]);txt('Shopon Group & Modina Group ledger',M,19);txt(RID,W-M,17,{align:'right'});}
+    doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(M,H-14,W-M,H-14);
+    font('normal',7,MUT);txt('Confidential  |  System generated, no signature required  |  '+RID,M,H-9);txt('Page '+i+' of '+n,W-M,H-9,{align:'right'});}
+  return doc;
+}
+async function reportOut(mode){
+  const R=repRange();if(!R)return toast('Select a month');
+  if(!window.PDFLIB){toast('Preparing PDF…');try{await loadPdfLib();}catch(e){return toast(e.message);}if(!isNative)return toast('PDF ready. Tap again');}
+  await pdfExport(makeReport(R),'MOSH-Report-'+R.file+'.pdf','MOSH Report '+R.label,mode);
+}
+
+/* ---------- UI wiring ---------- */
+function closeModal(id){$(id).classList.remove('show');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');}));
+function switchTab(t){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  ['home','history'].forEach(x=>$('tab-'+x).style.display=x===t?'block':'none');
+  $('pageTitle').textContent={home:'Parties',history:'History'}[t];
+}
+function openSide(){closeMenu();$('side').classList.add('open');$('sideBg').classList.add('show');}
+function closeSide(){$('side').classList.remove('open');$('sideBg').classList.remove('show');}
+document.addEventListener('keydown',e=>{
+  if($('lock').classList.contains('show')&&!$('auth').classList.contains('show')){if(/^[0-9]$/.test(e.key))pinKey(+e.key);else if(e.key==='Backspace')pinKey(-1);e.preventDefault();return;}
+  if(e.key==='Escape')closeSide();});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{closeSide();if(curAcc)goHome();switchTab(b.dataset.tab);renderHistory();window.scrollTo(0,0);});
+['hFrom','hTo'].forEach(id=>$(id).onchange=renderHistory);
+$('hTypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(!t)hTypes.clear();else hTypes.has(t)?hTypes.delete(t):hTypes.add(t);paintChips();renderHistory();});
+$('hParty').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.p;if(!t)hParties.clear();else hParties.has(t)?hParties.delete(t):hParties.add(t);paintChips();renderHistory();});
+['sFrom','sTo'].forEach(id=>$(id).onchange=renderStatement);
+$('repMonth').onchange=repInfo;
+function fitMobile(){const w=window.innerWidth,z=w<768?Math.min(1.6,Math.max(1,w/410)):1;const r=document.documentElement;r.style.zoom=z;r.style.setProperty("--vh",(window.innerHeight/z/100)+"px");}
+fitMobile();window.addEventListener("resize",fitMobile);
+let lastNar=window.innerWidth<600;window.addEventListener('resize',()=>{const n=window.innerWidth<600;if(n!==lastNar){lastNar=n;if(curAcc)renderStatement();}});
+/* ---------- bank-style ledger renderer ---------- */
+// rows: newest first, each {date,title,sub,amt,bal,cls}
+function ledgerHTML(rows,emptyMsg,pref){
+  if(!rows.length)return `<div class="empty" style="border:0">${emptyMsg||'No transactions'}</div>`;
+  let html='',last=null;
+  rows.forEach((r,i)=>{const k=(pref||'lg')+':'+(rows.length-i);
+    if(r.date!==last){html+=`<div class="lg-h">${fmtD(r.date)}</div>`;last=r.date;}
+    html+=`<div class="tx ${r.cls&&r.cls!='neu'?r.cls:''}"><div><div class="tx-t">${r.title}</div>${r.sub?`<div class="tx-s">${r.sub}</div>`:''}</div>
+      <div class="tx-r"><div class="tx-a ${r.cls=='neu'?'neu':r.amt>0?'pos':''}">${r.amtTxt||sTk(r.amt)}</div>${r.bal!=null?`<div class="tx-b">${tk(r.bal)}</div>`:''}</div></div>`;
+  });
+  return html;
+}
+const subJoin=(...p)=>p.filter(Boolean).join(' · ');
+// payment details line (unused in MOSH)
+function paySub(t){
+  const p=t.payTo||{};
+  if(t.method==='bank')return subJoin(esc(p.holder),p.acc?'A/C '+esc(p.acc):'',esc(p.bank),esc(t.note));
+  if(t.method==='mobile')return subJoin(esc(p.acc),esc(t.note));
+  if(t.method==='transfer')return subJoin('Fund Transfer',esc(t.note));
+  return esc(t.note);
+}
+const fmtN=n=>r2(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDs=s=>{const [y,m,d]=s.split('-');return `<div class="dt">${d} ${MON[+m-1]}</div><div class="yr">${y}</div>`;};
+// Formal bank-style statement. rows: oldest first {date,title,sub,amt}; amounts before `from` roll into the opening balance.
+// Statement data (newest entry first), shared by the on-screen statement and the PDF.
+const STMT={};
+function stmtData(o){
+  const from=o.from,to=o.to;let open=o.opening||0;const list=[];
+  o.rows.forEach(r=>{if(from&&r.date<from)open+=r.amt;else if(!to||r.date<=to)list.push(r);});
+  let bal=open,cr=0,dr=0,nc=0,nd=0;
+  const rows=list.map(r=>{bal+=r.amt;if(r.amt>0){cr+=r.amt;nc++;}else if(r.amt<0){dr-=r.amt;nd++;}return Object.assign({},r,{bal});}).reverse();
+  const p1=from||(list[0]&&list[0].date)||o.since||today(),p2=to||today();
+  return {doc:o.doc||'Statement of Account',name:o.name,meta:o.meta.filter(m=>m[1]),p1,p2,open,cr,dr,nc,nd,close:bal,rows};
+}
+function stmtHTML(o,id){
+  const d=stmtData(o);if(id)STMT[id]=d;
+  const nar=window.innerWidth<600,cols=nar?4:5;
+  const body=d.rows.map(r=>`<tr><td>${fmtDs(r.date)}</td><td><div class="ds">${r.title}</div>${r.sub?`<div class="ss">${r.sub}</div>`:''}</td>
+      ${nar?`<td class="n ${r.amt>0?'dr':'cr'}">${r.amt<0?'−':'+'}${fmtN(Math.abs(r.amt))}</td>`
+        :`<td class="n dr">${r.amt>0?fmtN(r.amt):''}</td><td class="n cr">${r.amt<0?fmtN(-r.amt):''}</td>`}<td class="n bl">${fmtN(r.bal)}</td></tr>`).join('');
+  return `<div class="stmt">
+    <div class="st-head"><div><div class="st-doc">${d.doc}</div><div class="st-name">${esc(d.name)}</div></div>
+      <div class="st-brand"><b>MOSH</b>Generated ${fmtD(today())}</div></div>
+    <div class="st-meta">${d.meta.map(m=>`<div><span>${m[0]}</span><b>${esc(m[1])}</b></div>`).join('')}
+      <div class="full"><span>Period</span><b>${fmtD(d.p1)} – ${fmtD(d.p2)}</b></div><div><span>Currency</span><b>BDT</b></div></div>
+    <div class="st-sum">
+      <div><span>Opening Balance</span><b>${fmtN(d.open)}</b></div>
+      <div><span>Paid by bKash</span><b class="red">${fmtN(d.cr)}</b><small>${d.nc} entr${d.nc===1?'y':'ies'}</small></div>
+      <div><span>Received by Bank</span><b class="green">${fmtN(d.dr)}</b><small>${d.nd} entr${d.nd===1?'y':'ies'}</small></div>
+      <div><span>Closing Balance</span><b>${fmtN(d.close)}</b></div>
+    </div>
+    <table class="st-tbl${nar?' nar':''}">
+      <thead><tr><th class="w-dt">Date</th><th>Particulars</th>${nar?'<th class="n w-am">Amount</th>':'<th class="n w-am">Paid</th><th class="n w-am">Received</th>'}<th class="n w-bl">Balance</th></tr></thead>
+      <tbody><tr class="st-cb st-top"><td colspan="${cols-1}">Closing balance</td><td class="n">${fmtN(d.close)}</td></tr>
+      ${body||`<tr><td colspan="${cols}" class="st-empty">No transactions in this period</td></tr>`}
+      <tr class="st-ob"><td colspan="${cols-1}">Balance brought forward</td><td class="n">${fmtN(d.open)}</td></tr></tbody>
+    </table>
+    <div class="st-foot">This is a system generated statement and does not require a signature.</div>
+  </div>`;
+}
+
+/* ---------- statement PDF + share ---------- */
+let pdfLoading=null;
+function loadPdfLib(){
+  if(window.PDFLIB)return Promise.resolve();
+  return pdfLoading||(pdfLoading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/pdf.js';sc.onload=ok;sc.onerror=()=>{pdfLoading=null;no(new Error('PDF tool could not load'));};document.head.appendChild(sc);}));
+}
+// standard PDF fonts only cover Latin text: turn symbols into plain equivalents
+const pdfTxt=h=>{const t=document.createElement('div');t.innerHTML=String(h==null?'':h);return t.textContent.replace(/৳\s?/g,'Tk ').replace(/[−–—]/g,'-').replace(/[→⇄]/g,'->').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'?');};
+function makePdf(d){
+  const {jsPDF,autoTable}=window.PDFLIB,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=14,navy=[0,87,75],muted=[110,115,120];
+  doc.setFillColor(...navy);doc.rect(0,0,W,24,'F');
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('MOSH',M,15);
+  doc.setFontSize(10);doc.text(pdfTxt(d.doc).toUpperCase(),W-M,11,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('Generated '+pdfTxt(fmtD(today())),W-M,17,{align:'right'});
+  doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(pdfTxt(d.name),M,35);
+  const meta=d.meta.concat([['Period',fmtD(d.p1)+' - '+fmtD(d.p2)],['Currency','BDT']]);
+  let y=43;meta.forEach((m,i)=>{const x=M+(i%2)*92;if(i%2===0&&i)y+=10;doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(pdfTxt(m[0]).toUpperCase(),x,y);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(26,29,33);doc.text(pdfTxt(m[1]),x,y+4.6);});
+  y+=12;const bw=(W-2*M)/4,box=[['Opening Balance',d.open,[26,29,33]],['Paid by bKash',d.cr,[208,2,27]],['Received by Bank',d.dr,[28,124,59]],['Closing Balance',d.close,navy]];
+  box.forEach((b,i)=>{const x=M+i*bw;doc.setDrawColor(223,227,234);doc.setFillColor(250,251,252);doc.rect(x,y,bw,16,'FD');
+    doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(...muted);doc.text(b[0].toUpperCase(),x+3,y+5.5);
+    doc.setFontSize(10.5);doc.setTextColor(...b[2]);doc.text(fmtN(b[1]),x+3,y+12);});
+  y+=22;
+  const body=[[{content:'Closing balance',colSpan:4,styles:{fontStyle:'bold',textColor:navy,fillColor:[233,239,248]}},{content:fmtN(d.close),styles:{fontStyle:'bold',textColor:navy,fillColor:[233,239,248],halign:'right'}}]];
+  d.rows.forEach(r=>body.push([pdfTxt(r.date.split('-').reverse().join('-')),pdfTxt(r.title)+(r.sub?'\n'+pdfTxt(r.sub):''),r.amt>0?fmtN(r.amt):'',r.amt<0?fmtN(-r.amt):'',fmtN(r.bal)]));
+  if(!d.rows.length)body.push([{content:'No transactions in this period',colSpan:5,styles:{halign:'center',textColor:muted}}]);
+  body.push([{content:'Balance brought forward',colSpan:4,styles:{fontStyle:'bold',textColor:navy,fillColor:[243,246,251]}},{content:fmtN(d.open),styles:{fontStyle:'bold',textColor:navy,fillColor:[243,246,251],halign:'right'}}]);
+  autoTable(doc,{startY:y,head:[['Date','Particulars','Paid (bKash)','Received (bank)','Balance']],body,margin:{left:M,right:M,bottom:18},
+    styles:{font:'helvetica',fontSize:8.6,cellPadding:2.4,lineColor:[234,237,242],lineWidth:{bottom:.2},textColor:[26,29,33],valign:'top'},
+    headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:8},alternateRowStyles:{fillColor:[250,251,253]},
+    columnStyles:{0:{cellWidth:22},2:{halign:'right',cellWidth:27,textColor:[208,2,27]},3:{halign:'right',cellWidth:27,textColor:[28,124,59]},4:{halign:'right',cellWidth:30,fontStyle:'bold'}},
+    didParseCell:h=>{if(h.section==='head'&&h.column.index>=2)h.cell.styles.halign='right';}});
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...muted);
+    doc.text('This is a system generated statement and does not require a signature.',M,290);doc.text('Page '+i+' of '+n,W-M,290,{align:'right'});}
+  return doc;
+}
+// build the PDF for a statement; null if the PDF tool is still loading
+async function pdfFor(id){
+  const d=STMT[id];if(!d){toast('Nothing to export');return null;}
+  if(!window.PDFLIB){toast('Preparing PDF…');try{await loadPdfLib();}catch(e){toast(e.message);return null;}if(!isNative){toast('PDF ready. Tap again');return null;}}
+  return {d,doc:makePdf(d),name:('MOSH-'+pdfTxt(d.name)+'-'+d.p1+'-to-'+d.p2+'.pdf').replace(/[^\w.-]+/g,'_')};
+}
+function blobDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
+async function sharePdf(id){
+  const x=await pdfFor(id);if(!x)return;const {d,doc,name}=x;
+  if(isNative){
+    try{const P=Capacitor.Plugins,b64=doc.output('datauristring').split(',')[1];
+      const r=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+      await P.Share.share({title:d.doc,text:d.name+' statement',files:[r.uri],dialogTitle:'Share statement'});
+    }catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Share failed: '+(e&&e.message||e));}
+    return;
+  }
+  const blob=doc.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:d.doc});}catch(e){if(e&&e.name!=='AbortError')blobDownload(blob,name);}
+  }else blobDownload(blob,name);
+}
+async function downloadPdf(id){
+  const x=await pdfFor(id);if(!x)return;const {doc,name}=x;
+  if(isNative){
+    const P=Capacitor.Plugins,b64=doc.output('datauristring').split(',')[1];
+    let r=null,saved=false;
+    try{r=await P.Filesystem.writeFile({path:'MOSH/'+name,data:b64,directory:'DOCUMENTS',recursive:true});saved=true;}
+    catch(e){try{r=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});}catch(e2){return toast('Download failed: '+(e2&&e2.message||e2));}}
+    toast(saved?'Saved to Documents/MOSH':'Statement ready');
+    try{if(P.FileOpener)await P.FileOpener.open({filePath:r.uri,contentType:'application/pdf',openWithDefault:true});}catch(e){}
+    return;
+  }
+  blobDownload(doc.output('blob'),name);toast('Statement downloaded');
+}
+
+// send a finished PDF to the share sheet or save it (Android app, Chrome, iPhone Safari / home-screen app)
+async function pdfExport(doc,name,title,mode){
+  if(isNative){
+    const P=Capacitor.Plugins,b64=doc.output('datauristring').split(',')[1];
+    if(mode==='share'){
+      try{const r=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+        await P.Share.share({title,text:title,files:[r.uri],dialogTitle:'Share'});}
+      catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Share failed: '+(e&&e.message||e));}
+      return;
+    }
+    let r=null,saved=false;
+    try{r=await P.Filesystem.writeFile({path:'MOSH/'+name,data:b64,directory:'DOCUMENTS',recursive:true});saved=true;}
+    catch(e){try{r=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});}catch(e2){return toast('Download failed: '+(e2&&e2.message||e2));}}
+    toast(saved?'Saved to Documents/MOSH':'Report ready');
+    try{if(P.FileOpener)await P.FileOpener.open({filePath:r.uri,contentType:'application/pdf',openWithDefault:true});}catch(e){}
+    return;
+  }
+  const blob=doc.output('blob');
+  if(mode==='share'){const file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});}catch(e){if(e&&e.name!=='AbortError')blobDownload(blob,name);}return;}}
+  blobDownload(blob,name);toast('Report downloaded');
+}
+
+/* ---------- tap to show balance ---------- */
+// restart a fade on elements that stay on screen between renders (the summary boxes)
+function balAnim(el,cls){el.classList.remove('bal-in','bal-out');void el.offsetWidth;el.classList.add(cls);}
+function balEls(k){return [...document.querySelectorAll(`.tapbal[data-k="${k}"]`)].map(el=>el.querySelector('b,.val')||el);}
+function countUp(el){
+  const txt=el.textContent,m=/([−-]?)([\d,]+(?:\.\d+)?)/.exec(txt);if(!m)return;
+  const target=parseFloat(m[2].replace(/,/g,''))*(m[1]?-1:1),t0=performance.now(),dur=650;
+  const step=t=>{const q=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-q,3);el.textContent=tk(Number.isInteger(target)?Math.round(target*e):target*e);if(q<1)requestAnimationFrame(step);else el.textContent=txt;};
+  requestAnimationFrame(step);
+}
+function showBal(k){
+  clearTimeout(shownBal.get(k));
+  shownBal.set(k,setTimeout(()=>{
+    balEls(k).forEach(el=>balAnim(el,'bal-out'));
+    setTimeout(()=>{shownBal.delete(k);render();balEls(k).forEach(el=>balAnim(el,'bal-in'));},120);
+  },10000));
+  render();balEls(k).forEach(el=>balAnim(el,'bal-in'));
+}
+function hideBal(){document.querySelectorAll('.bal-out').forEach(el=>el.classList.remove('bal-out'));if(!shownBal.size)return;shownBal.forEach(t=>clearTimeout(t));shownBal.clear();render();}
+// while hidden, tapping a balance reveals it instead of opening the item underneath
+document.addEventListener('click',e=>{const el=e.target.closest('.tapbal[data-k]');if(el&&balHidden(el.dataset.k)){e.stopPropagation();e.preventDefault();showBal(el.dataset.k);}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hideBal();awayAt=Date.now();}else if(awayAt&&Date.now()-awayAt>LOCK_AFTER)lockApp();});
+function saveHideBal(){db.hideBal=$('hideBalInput').checked;shownBal.forEach(t=>clearTimeout(t));shownBal.clear();save();render();toast(db.hideBal?'Balances hidden until tapped':'Balances always shown');}
+
+/* ---------- menus ---------- */
+function toggleMenu(e){e.stopPropagation();const o=$('menu').classList.contains('show');closeMenu();if(!o)$('menu').classList.add('show');}
+function closeMenu(){document.querySelectorAll('.menu.show').forEach(m=>m.classList.remove('show'));}
+function toggleStMenu(e,id){e.stopPropagation();const m=$(id),open=m.classList.contains('show');closeMenu();if(!open)m.classList.add('show');}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenu();});
+/* ---------- online sync (Firebase) ---------- */
+// Whole data set lives in one Firestore document: users/{uid} {data: JSON}.
+// Devices merge entry by entry (union by id), so nothing is lost when two phones edit offline.
+const syncJSON=x=>JSON.stringify(mergeDb(x,x));   // canonical form (excludes per-device hideBal)
+function syncRef(){return FB.doc(fbFs,'users',fbUser.uid);}
+function initSync(){
+  if(!window.FIREBASE_CONFIG||!window.FB){syncState='off';return;}
+  $('auth').classList.add('show');setTimeout(()=>$('auth').classList.add('ready'),8000);
+  try{
+    const app=FB.initializeApp(window.FIREBASE_CONFIG);fbAuth=FB.getAuth(app);fbFs=FB.getFirestore(app);
+    FB.setPersistence(fbAuth,FB.browserLocalPersistence).catch(()=>{});
+    FB.onAuthStateChanged(fbAuth,u=>{
+      if(fbUnsub){fbUnsub();fbUnsub=null;}
+      fbUser=u;lastRemote=null;syncState=u?'syncing':'out';renderSync();
+      showAuthGate(!u);
+      if(u){if(manualLogin)hideLock();manualLogin=false;startSync();}
+    });
+  }catch(e){syncState='error';syncErr=e.message;}
+}
+function startSync(){
+  fbUnsub=FB.onSnapshot(syncRef(),snap=>{
+    let remote=null;
+    if(snap.exists()){try{remote=JSON.parse(snap.data().data);}catch(e){}}
+    lastRemote=remote;
+    const merged=mergeDb(db,remote);merged.hideBal=db.hideBal;
+    if(syncJSON(merged)!==syncJSON(db)){db=merged;saveLocal();render();}
+    if(!remote||syncJSON(remote)!==syncJSON(db))pushNow();
+    else if(!snap.metadata.hasPendingWrites){syncState='ok';lastSync=new Date();renderSync();}
+  },err=>{syncState='error';syncErr=err.message;renderSync();});
+}
+function queuePush(){if(!fbUser)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,800);}
+function pushNow(){
+  if(!fbUser)return;clearTimeout(pushTimer);
+  if(lastRemote){const m=mergeDb(db,lastRemote);m.hideBal=db.hideBal;if(syncJSON(m)!==syncJSON(db)){db=m;saveLocal();render();}}
+  syncState='syncing';renderSync();
+  FB.setDoc(syncRef(),{data:syncJSON(db),updated:FB.serverTimestamp()})
+    .then(()=>{syncState='ok';lastSync=new Date();renderSync();})
+    .catch(e=>{syncState='error';syncErr=e.message;renderSync();});
+}
+function renderSync(){
+  const box=$('syncBox');if(!box)return;renderPinBox();
+  if(!fbAuth){box.innerHTML='<div class="sync-st muted">'+(syncState==='error'?''+esc(syncErr):'Not set up')+'</div>';return;}
+  if(!fbUser){box.innerHTML='<div class="sync-st muted">Not signed in</div>';return;}
+  const st=syncState==='ok'?`<span class="ok">Synced</span>${lastSync?' · '+lastSync.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}`:
+    syncState==='error'?`<span class="err">${esc(syncErr)}</span>`:'Syncing…';
+  box.innerHTML=`<div class="sync-st">${esc(fbUser.email)}<br>${st}</div><button class="btn btn-o btn-sm" onclick="syncLogout()">Sign out</button>`;
+  renderPinBox();
+}
+const authMsg=e=>({'auth/invalid-credential':'Wrong email or password','auth/wrong-password':'Wrong email or password','auth/user-not-found':'No account with this email',
+  'auth/email-already-in-use':'This email already has an account','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Invalid email',
+  'auth/network-request-failed':'No internet connection'}[e.code]||e.message);
+function showAuthGate(on){
+  const g=$('auth');g.classList.add('ready');g.classList.toggle('show',on);
+  if(on){closeSide();closeMenu();document.querySelectorAll('.modal-bg.show').forEach(m=>m.classList.remove('show'));
+    const b=[...g.querySelectorAll('button')];b.forEach(x=>x.disabled=false);$('syPass').value='';}
+}
+async function syncLogin(create){
+  const em=$('syEmail').value.trim(),pw=$('syPass').value;if(!em||!pw)return toast('Enter email and password');
+  manualLogin=true;const btns=[...document.querySelectorAll('#auth button')];btns.forEach(b=>b.disabled=true);toast(create?'Creating account…':'Signing in…');
+  try{
+    await Promise.race([(create?FB.createUserWithEmailAndPassword:FB.signInWithEmailAndPassword)(fbAuth,em,pw),
+      new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout',message:'No response from server. Check internet and try again.'}),25000))]);
+    toast(create?'Account created · syncing':'Signed in · syncing');
+  }catch(e){manualLogin=false;toast(authMsg(e));btns.forEach(b=>b.disabled=false);}
+}
+async function syncReset(){
+  const em=$('syEmail').value.trim();if(!em)return toast('Enter your email first');
+  try{await FB.sendPasswordResetEmail(fbAuth,em);toast('Password reset email sent');}catch(e){toast(authMsg(e));}
+}
+async function syncLogout(){
+  if(!confirm('Sign out?'))return;
+  const wipe=confirm('Also remove the data from this device?\n(It stays safe online.)');
+  closeModal('setModal');
+  if(fbUnsub){fbUnsub();fbUnsub=null;}clearTimeout(pushTimer);
+  await FB.signOut(fbAuth);
+  if(wipe){db=fresh(db);saveLocal();goHome();}
+  renderPinBox();
+  toast('Signed out');
+}
+
+/* ---------- app lock PIN (synced with the account) ---------- */
+// Stored as salted SHA-256 in db.pin {salt,hash,upd}; syncs like other data, so one PIN works on every device.
+function sha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=unescape(encodeURIComponent(str)),l=b.length,w=[];let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const m=[];for(let i=0;i<l;i++)m[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);m[l>>2]|=0x80<<(24-(l%4)*8);const n=(((l+8)>>6)+1)*16;m[n-1]=l*8;
+  const r=(x,y)=>(x>>>y)|(x<<(32-y));
+  for(let i=0;i<n;i+=16){let [a,b2,c,d,e,f,g,h]=H;
+    for(let j=0;j<64;j++){
+      if(j<16)w[j]=m[i+j]|0;else{const s0=r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3),s1=r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0;}
+      const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[j]+w[j])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;}
+    H=[H[0]+a,H[1]+b2,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x|0);}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+function pinHash(p,salt){return sha256(salt+':'+p);}
+function hasPin(){return !!(db.pin&&db.pin.hash);}
+function showLock(mode,msg,done){
+  pinMode=mode;pinBuf='';pinDone=done||null;$('lkMsg').textContent=msg;$('lkErr').textContent='';
+  $('lkLeft').textContent=mode==='unlock'?'Forgot':'Cancel';
+  dots();$('lock').classList.add('show');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+}
+function lockApp(){if(!hasPin()||$('lock').classList.contains('show'))return;closeSide();closeMenu();showLock('unlock','Enter PIN');}
+function hideLock(){$('lock').classList.remove('show');pinBuf='';}
+function dots(){[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length));}
+function pinErr(m){$('lkErr').textContent=m;pinBuf='';dots();const d=$('lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}
+function pinKey(k){
+  if(pinMode==='unlock'&&Date.now()<pinWaitUntil)return pinErr(`Too many tries. Wait ${Math.ceil((pinWaitUntil-Date.now())/1000)}s`);
+  if(k<0){pinBuf=pinBuf.slice(0,-1);return dots();}
+  if(pinBuf.length>=4)return;pinBuf+=k;dots();
+  if(pinBuf.length===4)setTimeout(pinEntered,120);
+}
+function pinEntered(){
+  const p=pinBuf;
+  if(pinMode==='unlock'||pinMode==='verify'){
+    if(pinHash(p,db.pin.salt)===db.pin.hash){pinFails=0;const d=pinDone;hideLock();if(d)d();}
+    else{pinFails++;if(pinFails>=5){pinWaitUntil=Date.now()+30000;pinFails=0;}pinErr('Wrong PIN');}
+  }else if(pinMode==='set1'){pinFirst=p;showLock('set2','Confirm new PIN',pinDone);}
+  else if(pinMode==='set2'){
+    if(p!==pinFirst)return showLock('set1','PINs did not match. Enter new PIN',pinDone);
+    const salt=uid()+uid();db.pin={salt,hash:pinHash(p,salt),upd:Date.now()};save();hideLock();renderPinBox();toast('PIN set');
+  }
+}
+function pinLeft(){
+  if(pinMode==='unlock')return forgotPin();
+  hideLock();pinDone=null;
+}
+function renderPinBox(){
+  const box=$('pinBox');if(!box)return;
+  if(!fbUser&&!hasPin()){box.innerHTML='<div class="sync-st muted">Sign in to Online Sync first</div>';return;}
+  box.innerHTML=hasPin()
+    ?`<div class="row" style="margin:0"><button class="btn btn-o" style="flex:1" onclick="changePin()">Change PIN</button><button class="btn btn-o red" style="flex:1" onclick="removePin()">Remove PIN</button></div>`
+    :`<button class="btn btn-p" onclick="setPin()">Set PIN</button>`;
+}
+function setPin(){if(!fbUser)return toast('Sign in first');closeModal('setModal');showLock('set1','Enter new PIN');}
+function changePin(){closeModal('setModal');showLock('verify','Enter current PIN',()=>showLock('set1','Enter new PIN'));}
+function removePin(){closeModal('setModal');showLock('verify','Enter current PIN',()=>{db.pin={salt:'',hash:'',upd:Date.now()};save();renderPinBox();toast('PIN removed');});}
+// Forgot: prove it's you with the account password, then choose a new PIN.
+async function forgotPin(){
+  if(fbUser){
+    const pw=prompt('Forgot PIN\nEnter the password for '+fbUser.email);if(!pw)return;
+    try{await FB.signInWithEmailAndPassword(fbAuth,fbUser.email,pw);showLock('set1','Enter new PIN');}
+    catch(e){pinErr(authMsg(e));}
+  }else{
+    if(!confirm('Not signed in. To reset the PIN, the data on this device will be removed.\n(Your online data stays safe — sign in again to get it back.)'))return;
+    db=fresh(db);saveLocal();hideLock();goHome();toast('Sign in to restore your data');
+  }
+}
+
+/* ---------- type-ahead suggestions ---------- */
+// Each field suggests values typed before (most recent first); picking can also fill related fields.
+const BD_BANKS=['AB Bank','Agrani Bank','Al-Arafah Islami Bank','Bank Asia','BRAC Bank','City Bank','Dhaka Bank','Dutch-Bangla Bank (DBBL)','Eastern Bank (EBL)','EXIM Bank','First Security Islami Bank','HSBC','IFIC Bank','Islami Bank Bangladesh','Jamuna Bank','Janata Bank','Meghna Bank','Mercantile Bank','Midland Bank','Mutual Trust Bank','National Bank','NCC Bank','NRB Bank','One Bank','Premier Bank','Prime Bank','Pubali Bank','Rupali Bank','Shahjalal Islami Bank','Social Islami Bank','Sonali Bank','Southeast Bank','Standard Bank','Standard Chartered','Trust Bank','UCB (United Commercial Bank)','Union Bank','Uttara Bank'];
+const uniq=a=>{const seen=new Set(),o=[];a.filter(x=>x&&(typeof x==='string'||x.v)).forEach(x=>{const k=(x.v||x).toString().trim();if(k&&!seen.has(k.toLowerCase())){seen.add(k.toLowerCase());o.push(x.v?x:{v:k});}});return o;};
+const recentTx=()=>db.txns.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+const SUGGEST={
+  tNote:()=>uniq(recentTx().map(t=>t.note)),
+  pNum:()=>uniq(recentTx().filter(t=>t.type==='pay').map(t=>({v:t.num,d:partyName(t.party)}))),
+  rBank:()=>uniq(recentTx().filter(t=>t.type==='recv').map(t=>t.bank).concat(BD_BANKS)),
+  rRef:()=>uniq(recentTx().filter(t=>t.type==='recv').map(t=>({v:t.ref,d:[t.bank,partyName(t.party)].filter(Boolean).join(' · '),p:t}))),
+};
+const SUGGEST_PICK={rRef:p=>{if(p.bank&&!$('rBank').value)$('rBank').value=p.bank;}};
+function setupSuggest(){
+  Object.keys(SUGGEST).forEach(id=>{
+    const inp=$(id);if(!inp||inp.dataset.sg)return;inp.dataset.sg=1;inp.setAttribute('autocomplete','off');
+    const wrap=document.createElement('div');wrap.className='sg-wrap';inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+    const box=document.createElement('div');box.className='sg';wrap.appendChild(box);
+    let items=[],act=-1;
+    const hl=(v,q)=>{const i=v.toLowerCase().indexOf(q);return i<0||!q?esc(v):esc(v.slice(0,i))+'<b>'+esc(v.slice(i,i+q.length))+'</b>'+esc(v.slice(i+q.length));};
+    const show=()=>{
+      const q=inp.value.trim().toLowerCase();
+      items=SUGGEST[id]().filter(x=>!q||x.v.toLowerCase().includes(q)).filter(x=>x.v.toLowerCase()!==q)
+        .sort((a,b)=>q?(b.v.toLowerCase().startsWith(q)-a.v.toLowerCase().startsWith(q)):0).slice(0,6);
+      act=-1;
+      box.innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}">${hl(x.v,q)}${x.d?`<small>${esc(x.d)}</small>`:''}</button>`).join('');
+      box.classList.toggle('show',items.length>0);
+    };
+    const pick=i=>{const x=items[i];if(!x)return;inp.value=x.v;box.classList.remove('show');if(SUGGEST_PICK[id])SUGGEST_PICK[id](x.p||{});inp.dispatchEvent(new Event('input'));};
+    inp.addEventListener('input',e=>{if(e.isTrusted)show();});
+    inp.addEventListener('focus',show);
+    inp.addEventListener('blur',()=>setTimeout(()=>box.classList.remove('show'),150));
+    inp.addEventListener('keydown',e=>{
+      if(!box.classList.contains('show'))return;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;[...box.children].forEach((b,i)=>b.classList.toggle('act',i===act));}
+      else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act);}
+      else if(e.key==='Escape')box.classList.remove('show');
+    });
+    box.addEventListener('mousedown',e=>e.preventDefault()); // keep focus so the tap registers
+    box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i);});
+  });
+}
+
+/* ---------- update notice ---------- */
+// Android: compare this build with the latest GitHub release "apk" (title ends with "(build N)").
+// Web: the service worker reports a new version.
+let updInfo=null,lastUpdCheck=0,webUpdate=false;
+async function checkUpdate(manual){
+  lastUpdCheck=Date.now();
+  if(!isNative){if(manual){navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update());toast(webUpdate?'Update available':'You have the latest version');}return;}
+  try{
+    const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/apk',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json(),m=/build\s*(\d+)/i.exec(j.name||'');
+    const latest=m?+m[1]:0;
+    const vm=/v([\d.]+)/i.exec(j.name||'');
+    updInfo=latest>APP_BUILD?{build:latest,ver:vm?vm[1]:'',date:(j.published_at||'').slice(0,10)}:null;
+    renderUpdate();
+    if(manual)toast(updInfo?'Update available':'You have the latest version');
+  }catch(e){if(manual)toast('Could not check for updates');}
+}
+function renderUpdate(){
+  const show=updInfo||webUpdate;
+  $('updBar').innerHTML=show?`<div class="upd-bar"><span><b>Update available</b>${updInfo?' · '+(updInfo.ver?'v'+esc(updInfo.ver)+' · ':'')+'build '+updInfo.build:''}</span><button class="btn btn-p btn-sm" onclick="installUpdate()">${isNative?'Update':'Reload'}</button></div>`:'';
+  const vb=$('verBox');if(vb)vb.innerHTML=`<div class="sync-st">${isNative?'Version '+APP_VERSION+' · Build '+(APP_BUILD||'dev'):'Web version'}${show?' · <span class="ok" style="color:var(--blue)">update available</span>':''}</div>
+    <button class="btn btn-o btn-sm" onclick="${show?'installUpdate()':'checkUpdate(true)'}">${show?(isNative?'Update now':'Reload'):'Check for updates'}</button>`;
+}
+// Android: download the APK inside the app, then hand it to the system installer (no browser, no Downloads folder).
+let updBusy=false;
+function updMsg(html){$('updBar').innerHTML=`<div class="upd-bar"><span>${html}</span></div>`;}
+async function installUpdate(){
+  if(!isNative)return location.reload();
+  const P=Capacitor.Plugins,FS=P.Filesystem,FO=P.FileOpener;
+  if(!FS||!FS.downloadFile||!FO){location.href=APK_URL;return;}   // older shells: fall back to the browser
+  if(updBusy)return;updBusy=true;closeModal('setModal');window.scrollTo({top:0,behavior:'smooth'});
+  let sub=null;
+  try{
+    updMsg('<b>Downloading update…</b> 0%');
+    sub=await FS.addListener('progress',p=>{if(p&&p.contentLength)updMsg(`<b>Downloading update…</b> ${Math.min(100,Math.round(p.bytes/p.contentLength*100))}%`);});
+    const r=await FS.downloadFile({url:APK_URL+'?t='+Date.now(),path:'MOSH-update.apk',directory:'CACHE',progress:true,recursive:true});
+    updMsg('<b>Opening installer…</b> Tap <b>Update</b> / <b>Install</b>');
+    const fp=r.path||(await FS.getUri({path:'MOSH-update.apk',directory:'CACHE'})).uri;
+    await FO.open({filePath:fp,contentType:'application/vnd.android.package-archive',openWithDefault:true});
+    setTimeout(renderUpdate,4000);
+  }catch(e){
+    toast('Update failed: '+(e&&e.message||e));renderUpdate();
+  }finally{updBusy=false;if(sub&&sub.remove)sub.remove();}
+}
+if(!isNative&&'serviceWorker' in navigator&&location.protocol!=='file:'){
+  let hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl){webUpdate=true;renderUpdate();}hadCtrl=true;});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});});
+}
+
+/* ---------- installable app (PWA) ---------- */
+let deferredPrompt=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const showInstall=on=>document.querySelectorAll('.installBtn').forEach(b=>b.style.display=on?'':'none');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall(true);});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;showInstall(false);toast('App installed');});
+if(!isNative&&isIOS()&&!isStandalone())showInstall(true);
+async function installApp(){
+  closeMenu();
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;showInstall(false);}
+  else if(isIOS())$('iosModal').classList.add('show');
+  else toast('Use your browser menu → Install app / Add to Home screen');
+}
+if(!isNative&&'serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- Android app (Capacitor) ---------- */
+if(isNative){
+  $('importFile').removeAttribute('accept'); // Android file picker doesn't understand ".json"
+  const A=Capacitor.Plugins.App;
+  if(A)A.addListener('backButton',()=>{
+    if($('lock').classList.contains('show')||$('auth').classList.contains('show'))return A.minimizeApp?A.minimizeApp():A.exitApp();
+    if(inlineTxn)return closeTxn();
+    const open=[...document.querySelectorAll('.modal-bg.show')];
+    if(open.length)return open.forEach(m=>m.classList.remove('show'));
+    if($('side').classList.contains('open'))return closeSide();
+    if(document.querySelector('.menu.show'))return closeMenu();
+    if(curAcc)return goHome();
+    if($('tab-home').style.display==='none'){switchTab('home');return window.scrollTo(0,0);}
+    A.minimizeApp?A.minimizeApp():A.exitApp();
+  });
+  A&&A.addListener('pause',()=>{hideBal();awayAt=Date.now();});
+  A&&A.addListener('resume',()=>{if(awayAt&&Date.now()-awayAt>LOCK_AFTER)lockApp();if(Date.now()-lastUpdCheck>3*3600e3)checkUpdate();});
+}
+
+load();paintChips();render();initSync();if(db.pin&&db.pin.hash)lockApp();
+setTimeout(setupSuggest,0);
+setTimeout(()=>loadPdfLib().catch(()=>{}),2500);
+setTimeout(checkUpdate,1500);
+</script>
+</body>
+</html>
